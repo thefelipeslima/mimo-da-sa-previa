@@ -1,0 +1,52 @@
+/* tamanho no produto */
+.provador{gap:12px}
+.bancada{position:relative;width:min(270px,80%);aspect-ratio:1}
+.bancada .palco{width:100%;transform-origin:50% 50%}
+.contorno{position:absolute;inset:0;border:2px dashed #a9cdee;border-radius:50%}
+.bancada:has(.mimo.ima) .contorno{inset:5%;border-radius:10%}
+.bancada:has(.mimo.chaveiro) .contorno{inset:24% 12% 0}
+.regua{width:min(270px,80%);height:14px}
+.traco-regua{display:block;height:100%;border-inline:3px solid var(--azul);background:linear-gradient(var(--azul),var(--azul)) center/100% 3px no-repeat;transition:transform 520ms cubic-bezier(.34,1.5,.5,1)}
+.tam-atual{font-family:var(--letra);font-size:1.7rem;color:var(--azul);line-height:1;margin-top:-6px}
+.moeda-linha{display:flex;align-items:center;gap:10px;color:var(--suave);width:100%;justify-content:center}
+.moeda{flex:none;width:calc(var(--t) * min(270px,64vw));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,#d9dde0 0 55%,#8f979d 57%,#e3bd55 59% 100%);box-shadow:0 6px 10px -5px rgb(40 40 20/.45)}
+.moeda b{font-size:1.5rem;color:#5d6368}
+.moeda-linha small{max-width:11ch;line-height:1.25}
+
+/* voo até o carrinho e faíscas */
+.voando{position:fixed!important;z-index:30;pointer-events:none}
+.faisca{position:fixed;z-index:31;width:18px;pointer-events:none;color:var(--ceu)}
+.faisca svg{display:block;fill:currentColor}
+
+/* letras de "mimo" */
+.palavra{display:inline-block;animation:revela 900ms cubic-bezier(.77,0,.175,1) backwards}
+@keyframes revela{from{clip-path:inset(-20% 100% -30% 0);transform:translateY(.08em)}to{clip-path:inset(-20% 0 -30% 0)}}
+
+/* adesivos boiando */
+.mesa [data-adesivo]{animation:boia 5s ease-in-out infinite alternate}
+.mesa [data-adesivo=dois]{animation-delay:-2.5s}
+@keyframes boia{to{transform:translateY(-12px) rotate(6deg)}}
+
+/* surgir ao rolar */
+[data-surge]:not(.visto)>*{opacity:0}
+[data-surge].visto>*{animation:surge 600ms cubic-bezier(.23,1,.32,1) backwards}
+[data-surge].visto>:nth-child(2){animation-delay:70ms}
+[data-surge].visto>:nth-child(3){animation-delay:140ms}
+[data-surge].visto>:nth-child(4){animation-delay:200ms}
+[data-surge].visto>:nth-child(5){animation-delay:260ms}
+[data-surge].visto>:nth-child(n+6){animation-delay:320ms}
+@keyframes surge{from{opacity:0;transform:translateY(28px)}}
+.mural[data-surge].visto>*{animation-name:gruda;animation-timing-function:cubic-bezier(.34,1.5,.5,1)}
+@keyframes gruda{from{opacity:0;transform:scale(1.45) rotate(14deg)}}
+
+/* brilho que passa no botão principal */
+.heroi .botao,.fechar .botao{position:relative;overflow:hidden}
+.heroi .botao::after,.fechar .botao::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.35) 50%,transparent 65%);transform:translateX(-100%);animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* mural reage ao mouse */
+.mural .mimo{transition:transform 260ms cubic-bezier(.23,1,.32,1)}
+@media(hover:hover){.mural .mimo:hover{transform:scale(1.12) rotate(5deg)}}
+
+@media(prefers-reduced-motion:reduce){.heroi .botao::after,.fechar .botao::after{display:none}}
