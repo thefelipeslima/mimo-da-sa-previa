@@ -13,6 +13,7 @@
     if (!palco || palco.closest('.bancada')) return;
     const radios = [...tela.querySelectorAll('[name=tam]')];
     const nomes = radios.map(r => r.parentElement.querySelector('span').firstChild.textContent.trim());
+    if (!nomes.every(n => /cm/i.test(n))) return; // kits não mudam de tamanho
     const cms = nomes.map((n, i) => medida(n) || 3 + i);
     const maior = Math.max(...cms, 2.7);
 
@@ -141,7 +142,63 @@
     });
   }
 
-  function tudo() { escreverMimo(); prepararTamanho(); contarTotal(); surgir(); inclinar(); }
+  /* ---- frases da capa entrando palavra por palavra ---- */
+  function dividir(el, classe) {
+    if (!el || calmo || el.dataset.pronto) return;
+    el.dataset.pronto = '1';
+    const texto = el.textContent.trim();
+    el.setAttribute('aria-label', texto);
+    el.innerHTML = texto.split(/\s+/).map((p, k) => `<span class="${classe}" aria-hidden="true" style="--k:${k}">${p}</span>`).join(' ');
+  }
+
+  /* ---- foto grande da capa: troca sozinha, com fusão suave e um zoom bem lento ---- */
+  let giro;
+  function girarCapa() {
+    const slides = [...tela.querySelectorAll('.slides img')];
+    clearInterval(giro);
+    if (slides.length < 2 || calmo) return;
+    const legenda = tela.querySelector('.mesa figcaption');
+    let i = 0;
+    giro = setInterval(() => {
+      if (!slides[0].isConnected) { clearInterval(giro); return; }
+      if (document.hidden || slides[0].parentElement.dataset.pausa) return;
+      i = Math.max(0, slides.findIndex(s => s.classList.contains('ativa')));
+      slides[i].classList.remove('ativa');
+      i = (i + 1) % slides.length;
+      slides[i].classList.add('ativa');
+      if (legenda) {
+        legenda.classList.add('troca');
+        setTimeout(() => { legenda.textContent = slides[i].dataset.legenda; legenda.classList.remove('troca'); }, 450);
+      }
+    }, 6500);
+  }
+
+  /* ---- logo: cada letra sobe suave, sai do embaçado e assenta; um risquinho se desenha embaixo e o coração aparece ---- */
+  function logoDesenhada() {
+    const logo = document.querySelector('.topo .logo');
+    if (!logo || logo.dataset.pronto) return;
+    logo.dataset.pronto = '1';
+    const coracao = logo.querySelector('svg');
+    logo.setAttribute('aria-label', 'Mimo da Sá');
+    logo.innerHTML = `<span class="hl" aria-hidden="true">${[...'Mimo da Sá'].map((c, i) => `<span${i === 5 || i === 6 ? ' class="p"' : ''}>${c}</span>`).join('')}</span>
+      <svg class="risquinho" viewBox="0 0 200 14" aria-hidden="true"><path d="M4 8 C40 2 90 12 130 6 S180 5 196 8" fill="none" stroke="#7cc0f5" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/></svg>`;
+    if (coracao) logo.append(coracao);
+    const ls = [...logo.querySelectorAll('.hl span')], risco = logo.querySelector('.risquinho path');
+    const E = 'cubic-bezier(.23,1,.32,1)';
+    const tocar = primeira => {
+      if (calmo) return;
+      const dur = primeira ? 560 : 420, esc = primeira ? 70 : 45;
+      ls.forEach((l, i) => l.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(18px) rotate(-7deg)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: dur, delay: i * esc, easing: E, fill: 'both' }));
+      if (false) risco.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, delay: primeira ? 760 : 560, easing: 'ease-in-out', fill: 'both' });
+      if (primeira) coracao?.animate([{ transform: 'scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(8deg)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 550, delay: 1000, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    };
+    tocar(true);
+    let feito = false;
+    setTimeout(() => (feito = true), 2200);
+    logo.addEventListener('pointerenter', () => { if (feito) tocar(false); });
+  }
+
+  function tudo() { logoDesenhada(); dividir(tela.querySelector('.letreiro .mao'), 'cai'); dividir(tela.querySelector('.heroi .slogan'), 'pula'); girarCapa(); escreverMimo(); prepararTamanho(); contarTotal(); surgir(); inclinar(); }
   new MutationObserver(tudo).observe(tela, { childList: true });
   tudo();
 })();
